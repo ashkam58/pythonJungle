@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Play, RotateCcw, Sparkles } from 'lucide-react';
-import { checkCodeWithAI } from '../services/geminiService';
+import { checkCode } from '../services/pythonRunner';
 import { Difficulty } from '../types';
 
 interface CodePlaygroundProps {
+  challengeKey: string;
   initialCode: string;
   task: string;
   expectedOutput: string;
@@ -11,26 +12,29 @@ interface CodePlaygroundProps {
   difficulty: Difficulty;
 }
 
-const CodePlayground: React.FC<CodePlaygroundProps> = ({ initialCode, task, expectedOutput, onSuccess, difficulty }) => {
+const CodePlayground: React.FC<CodePlaygroundProps> = ({ challengeKey, initialCode, expectedOutput, onSuccess, difficulty }) => {
   const [code, setCode] = useState(initialCode);
   const [output, setOutput] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState('');
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
   const handleRun = async () => {
     setLoading(true);
-    setOutput(`Checking your jungle code (${difficulty} mode)...`);
+    setOutput(null);
+    setFeedback('Running your Python... The first run takes a few seconds.');
     setIsSuccess(false);
 
     try {
-      const result = await checkCodeWithAI(code, task, expectedOutput, difficulty);
-      setOutput(result.feedback);
+      const result = await checkCode(challengeKey, code, expectedOutput);
+      setOutput(result.output);
+      setFeedback(result.feedback);
       if (result.passed) {
         setIsSuccess(true);
         onSuccess();
       }
     } catch (e) {
-      setOutput("Something went wrong connecting to the Jungle AI.");
+      setFeedback("Python could not load. Check your internet connection and press RUN again.");
     } finally {
       setLoading(false);
     }
@@ -63,9 +67,10 @@ const CodePlayground: React.FC<CodePlaygroundProps> = ({ initialCode, task, expe
       />
 
       <div className="mt-2 flex items-stretch gap-2">
-        <div className={`flex-1 rounded-lg p-3 font-mono text-sm ${isSuccess ? 'bg-jungle-100 text-jungle-900 border-2 border-jungle-500' : 'bg-black/20 text-wood-400'}`}>
+        <div className={`flex-1 rounded-lg p-3 font-mono text-sm ${isSuccess ? 'bg-jungle-100 text-jungle-900 border-2 border-jungle-500' : 'bg-gray-900 text-green-300'}`}>
            <span className="font-bold block mb-1 uppercase text-xs opacity-70">Console Output:</span>
-           {output || "Ready to run..."}
+           {output && <pre className="whitespace-pre-wrap mb-2">{output}</pre>}
+           <span className="font-body font-semibold" aria-live="polite">{feedback || "Ready to run..."}</span>
         </div>
         
         <button

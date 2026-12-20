@@ -5,7 +5,6 @@ import Quiz from './components/Quiz';
 import { CURRICULUM } from './constants';
 import { Lesson, Difficulty } from './types';
 import { Menu, Star, BookOpen, Bot, Gauge, X, Megaphone } from 'lucide-react';
-import { getTutorHelp } from './services/geminiService';
 
 const App: React.FC = () => {
   const [activeLesson, setActiveLesson] = useState<Lesson>(CURRICULUM[0].lessons[0]);
@@ -28,11 +27,16 @@ const App: React.FC = () => {
     });
   };
   
+  // **bold** and `code` inside a line
+  const inline = (line: string) => line.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, i) =>
+    part.startsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong>
+      : part.startsWith('`') ? <code key={i} className="bg-jungle-50 text-jungle-800 px-1 rounded font-mono">{part.slice(1, -1)}</code> : part);
+
   // Extract code blocks for display if necessary, but simplified above.
   // A better approach for the text content:
   const FormattedContent = ({ text }: { text: string }) => {
      // Split by code blocks
-     const parts = text.split(/```python([\s\S]*?)```/);
+     const parts = text.split(/```(?:python)?\n([\s\S]*?)```/);
      return (
          <div className="space-y-4">
             {parts.map((part, index) => {
@@ -49,9 +53,9 @@ const App: React.FC = () => {
                         {part.split('\n').map((line, lIdx) => {
                             if (line.trim().startsWith('# ')) return <h1 key={lIdx} className="text-3xl font-cartoon text-jungle-900 mb-4 mt-2">{line.replace('# ', '')}</h1>;
                             if (line.trim().startsWith('### ')) return <h3 key={lIdx} className="text-xl font-cartoon text-jungle-800 mt-6 mb-2">{line.replace('### ', '')}</h3>;
-                            if (line.trim().startsWith('* ')) return <div key={lIdx} className="flex items-center gap-2 mb-1"><div className="w-1.5 h-1.5 bg-jungle-500 rounded-full"></div><span className="text-gray-700">{line.replace('* ', '')}</span></div>;
+                            if (line.trim().startsWith('* ')) return <div key={lIdx} className="flex items-center gap-2 mb-1"><div className="w-1.5 h-1.5 bg-jungle-500 rounded-full"></div><span className="text-gray-700">{inline(line.trim().replace(/^\*\s+/, ''))}</span></div>;
                              if (line.trim() === '') return <div key={lIdx} className="h-2"></div>;
-                            return <p key={lIdx} className="text-gray-700 font-body leading-relaxed">{line}</p>
+                            return <p key={lIdx} className="text-gray-700 font-body leading-relaxed">{inline(line)}</p>
                         })}
                     </div>
                 );
@@ -69,11 +73,13 @@ const App: React.FC = () => {
     }
   };
 
+  // Guide Snake repeats one key point from the lesson, a different one each time
   const [aiTip, setAiTip] = useState<string | null>(null);
-  const handleAskAI = async () => {
-    setAiTip("Thinking...");
-    const tip = await getTutorHelp(activeLesson.title, "What is the most important thing to remember?", difficulty);
-    setAiTip(tip);
+  useEffect(() => setAiTip(null), [activeLesson.id]);
+  const handleAskAI = () => {
+    const points = activeLesson.content.split('\n').map(l => l.trim()).filter(l => /^(\*|\d+\.)\s/.test(l)).map(l => l.replace(/^(\*|\d+\.)\s+/, '').replace(/\*\*|`/g, ''));
+    const others = points.filter(p => p !== aiTip);
+    setAiTip(others[Math.floor(Math.random() * others.length)] || points[0] || 'Run the example first. Then change one thing and guess what will happen.');
   }
 
   const closeAdModal = () => setShowAdModal(false);
@@ -232,6 +238,7 @@ const App: React.FC = () => {
                         <CodePlayground 
                             // Key ensures component remounts when lesson or difficulty changes
                             key={`${activeLesson.id}-${difficulty}`} 
+                            challengeKey={`${activeLesson.id}|${activeLesson.difficultyChallenges?.[difficulty] ? difficulty : 'base'}`}
                             initialCode={currentChallenge.starterCode}
                             task={currentChallenge.description}
                             expectedOutput={currentChallenge.expectedOutputDescription}
@@ -275,12 +282,14 @@ const App: React.FC = () => {
                     Join live, playful sessions that blend logic, problem solving, and hands-on projects. Level up fast with focused drills and pro coaching.
                 </p>
                 <div className="flex flex-wrap gap-3">
-                    <button 
-                        onClick={closeAdModal}
+                    <a 
+                        href="https://wa.me/918002416363?text=Hi%20LearnFun!%20I%20would%20like%20to%20book%20a%20free%20demo%20class."
+                        target="_blank"
+                        rel="noopener"
                         className="bg-orange-500 hover:bg-orange-400 text-white font-cartoon px-4 py-2 rounded-full shadow-cartoon-hover"
                     >
                         Book a seat
-                    </button>
+                    </a>
                     <button 
                         onClick={closeAdModal}
                         className="border border-orange-300 text-orange-700 px-4 py-2 rounded-full font-bold"

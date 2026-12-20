@@ -1,6 +1,6 @@
 
 import { Module } from './types';
-import basicsPrintImg from './img/Gemini_Generated_Image_ncd0enncd0enncd0.png';
+import basicsPrintImg from './img/print-and-input.webp';
 
 export const CURRICULUM: Module[] = [
   {
@@ -11,7 +11,7 @@ export const CURRICULUM: Module[] = [
         id: 'intro-python',
         title: 'Introduction to Python',
         content: `
-# Welcome to the Jungle! dYO'dY??
+# Welcome to the Jungle! 🌴🐍
 
 Python is a high-level programming language invented by **Guido van Rossum** in 1991. It's like the "English of programming": low barrier to entry and beginner-friendly!
 
@@ -84,7 +84,7 @@ if True:
         id: 'print-input',
         title: 'Print and Input',
         content: `
-# Talking to the Computer dY?o
+# Talking to the Computer 🦜
 
 To make the computer (or our jungle parrot) speak, we use the \`print()\` function.
 
@@ -137,7 +137,7 @@ print("Welcome " + name)
         id: 'variables',
         title: 'What Are Variables',
         content: `
-# Jungle Backpacks (Variables) dYZ'
+# Jungle Backpacks (Variables) 🎒
 
 Variables are like containers or backpacks where we store data. Good names describe what they carry.
 
@@ -1187,7 +1187,7 @@ Create a function \`convert_distance(miles)\` that returns kilometers (miles * 1
                  },
                  Medium: {
                     description: "Create a function `convert_distance(miles)` that returns kilometers (miles * 1.6).",
-                    starterCode: "def convert_distance(miles):\n    return miles * 1.6\n",
+                    starterCode: "def convert_distance(miles):\n    # return the distance in kilometers\n    pass\n",
                     expectedOutputDescription: "Return correct value."
                  },
                  Hard: {
